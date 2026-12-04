@@ -14,9 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.DpSize
 import com.mozaik.rt.desktop.DesktopScreen
+import com.mozaik.rt.platform.AppCatalog
 import com.mozaik.rt.platform.WindowsShell
-import com.mozaik.rt.start.DefaultGroups
-import com.mozaik.rt.start.StartScreen
+import com.mozaik.rt.start.LoadApps
+import com.mozaik.rt.start.StartHub
+import com.mozaik.rt.start.StartHubState
+import com.mozaik.rt.start.StartLayout
 import com.mozaik.rt.start.TileKind
 import com.wpreborn.core.LocalScreenSize
 import com.wpreborn.core.theme.AccentColor
@@ -24,32 +27,48 @@ import com.wpreborn.core.theme.MetroTheme
 
 enum class Screen { Start, Desktop }
 
-class ShellState(initial: Screen = Screen.Start) {
+class ShellState(initial: Screen = Screen.Start, layoutFile: java.io.File? = StartLayout.defaultFile()) {
     var screen by mutableStateOf(initial)
+    val hub = StartHubState()
+    val layout = StartLayout(layoutFile)
+
+    /** A key typed on Start opens the Search pane with that letter, as in Windows 8.1. */
+    fun typed(c: Char): Boolean {
+        if (screen != Screen.Start || hub.searchOpen || !c.isLetterOrDigit()) return false
+        hub.clearSelection()
+        hub.openSearch(c.toString())
+        return true
+    }
 }
 
-/** The whole environment: the Start screen and the desktop, on the shared Metro theme. */
+/** The whole environment: Start (tiles, Apps view, Search) and the desktop, on the shared Metro theme. */
 @Composable
 fun RtShell(
     state: ShellState = remember { ShellState() },
     wallpaper: ImageBitmap? = remember { WindowsShell.wallpaper() },
+    loadApps: Boolean = true,
     onSignOut: () -> Unit,
 ) {
+    if (loadApps) LoadApps()
     MetroTheme(dark = true, accent = AccentColor.Violet.color) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalScreenSize provides DpSize(maxWidth, maxHeight)) {
                 Crossfade(state.screen, animationSpec = tween(SCREEN_FADE_MS), label = "screen") { screen ->
                     when (screen) {
-                        Screen.Start -> StartScreen(
-                            groups = DefaultGroups,
+                        Screen.Start -> StartHub(
+                            state = state.hub,
+                            layout = state.layout,
                             wallpaper = wallpaper,
-                            onOpen = { tile ->
+                            onOpenTile = { tile ->
                                 when (val kind = tile.kind) {
                                     TileKind.Desktop -> state.screen = Screen.Desktop
-                                    // File Explorer of Windows until our own arrives (phase 5).
+                                    // The Windows programs until our own apps arrive (phases 5 and 6).
+                                    TileKind.Photos -> WindowsShell.open(WindowsShell.folder(com.mozaik.rt.platform.UserFolder.Pictures))
                                     is TileKind.Folder -> WindowsShell.open(WindowsShell.folder(kind.folder))
+                                    is TileKind.App -> AppCatalog.find(kind.appId, kind.name)?.let { AppCatalog.launch(it) }
                                 }
                             },
+                            onLaunch = { AppCatalog.launch(it) },
                             onSignOut = onSignOut,
                         )
                         Screen.Desktop -> DesktopScreen(wallpaper) { state.screen = Screen.Start }

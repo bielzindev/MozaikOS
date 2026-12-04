@@ -26,6 +26,18 @@ object RtMetrics {
     val UserPictureTop = 36.dp
     val Right = 40.dp
     val TaskbarHeight = 40.dp
+
+    /** WinJS app bar: 88 px high, 100 px per command, 40 px round buttons. */
+    val AppBarHeight = 88.dp
+    val AppBarCommand = 100.dp
+
+    /** Narrow charm pane (Search, Settings) of Windows 8.1. */
+    val PaneWidth = 346.dp
+
+    /** Apps view: rows of 40 px items in 260 px wide columns. */
+    val AppItemHeight = 40.dp
+    val AppItemGap = 8.dp
+    val AppColumn = 260.dp
 }
 
 /** Colours of the shell. The default Start background is the purple of the guide's screenshot. */
@@ -37,6 +49,12 @@ object RtColors {
     val FlyoutBackground = Color.White
     val FlyoutText = Color.Black
     val FlyoutHover = Color(0xFFE5E5E5)
+
+    /** WinJS ui-dark app bar background. */
+    val AppBar = Color(0xFF222222)
+
+    /** Charm panes: a darker shade of the Start background. */
+    val Pane = Color(0xFF1F1830)
 }
 
 /** The Windows 8.1 type ramp used by the shell (Segoe UI; px at 100 % scaling). */

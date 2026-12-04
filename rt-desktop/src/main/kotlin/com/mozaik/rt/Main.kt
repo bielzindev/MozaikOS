@@ -10,6 +10,9 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.mozaik.rt.shell.RtShell
+import com.mozaik.rt.shell.ShellState
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
 import com.wpreborn.core.BackDispatcher
 
 /**
@@ -17,6 +20,7 @@ import com.wpreborn.core.BackDispatcher
  * next to other programs) and back; Escape closes the topmost flyout.
  */
 fun main() = application {
+    val shell = androidx.compose.runtime.remember { ShellState() }
     val state = rememberWindowState(placement = WindowPlacement.Fullscreen, width = 1366.dp, height = 768.dp)
     Window(
         onCloseRequest = ::exitApplication,
@@ -31,10 +35,13 @@ fun main() = application {
                     true
                 }
                 Key.Escape -> BackDispatcher.dispatch()
-                else -> false
+                else -> {
+                    val c = (event.nativeKeyEvent as? java.awt.event.KeyEvent)?.keyChar ?: java.awt.event.KeyEvent.CHAR_UNDEFINED
+                    c != java.awt.event.KeyEvent.CHAR_UNDEFINED && !event.isCtrlPressed && !event.isAltPressed && shell.typed(c)
+                }
             }
         },
     ) {
-        RtShell(onSignOut = ::exitApplication)
+        RtShell(state = shell, onSignOut = ::exitApplication)
     }
 }

@@ -11,16 +11,42 @@ enum class TileSize(val w: Int, val h: Int) {
 }
 
 sealed interface TileKind {
+    /** The sizes this tile offers under "Resize", as in Windows 8.1. */
+    val sizes: List<TileSize>
+
+    /** Stable key: one tile per kind on Start. */
+    val key: String
+
     /** The Desktop tile: shows the wallpaper and opens the desktop. */
-    data object Desktop : TileKind
+    data object Desktop : TileKind {
+        override val sizes = listOf(TileSize.Medium, TileSize.Wide)
+        override val key = "desktop"
+    }
+
+    /** The user's pictures, cycling on the tile. */
+    data object Photos : TileKind {
+        override val sizes = TileSize.entries.toList()
+        override val key = "photos"
+    }
 
     /** A pinned folder of the user. */
-    data class Folder(val folder: UserFolder) : TileKind
+    data class Folder(val folder: UserFolder) : TileKind {
+        override val sizes = listOf(TileSize.Small, TileSize.Medium)
+        override val key = "folder:${folder.name}"
+    }
+
+    /** A pinned program (desktop programs only have small and medium tiles in Windows 8.1). */
+    data class App(val appId: String?, val name: String) : TileKind {
+        override val sizes = listOf(TileSize.Small, TileSize.Medium)
+        override val key = "app:${appId ?: name}"
+    }
 }
 
-data class TileSpec(val id: String, val size: TileSize, val kind: TileKind)
+data class TileSpec(val size: TileSize, val kind: TileKind) {
+    val id: String get() = kind.key
+}
 
-data class TileGroup(val name: String?, val tiles: List<TileSpec>)
+data class TileGroup(val tiles: List<TileSpec>)
 
 data class PlacedTile(val tile: TileSpec, val col: Int, val row: Int)
 
@@ -64,22 +90,21 @@ fun packGroup(tiles: List<TileSpec>, rows: Int): GroupLayout {
     return GroupLayout(placed, cols)
 }
 
-/** The tiles a new user starts with: the desktop and their libraries. */
+/** The tiles a new user starts with: the desktop, pictures and their libraries. */
 val DefaultGroups = listOf(
     TileGroup(
-        null,
         listOf(
-            TileSpec("desktop", TileSize.Wide, TileKind.Desktop),
-            TileSpec("documents", TileSize.Medium, TileKind.Folder(UserFolder.Documents)),
-            TileSpec("downloads", TileSize.Medium, TileKind.Folder(UserFolder.Downloads)),
+            TileSpec(TileSize.Wide, TileKind.Desktop),
+            TileSpec(TileSize.Wide, TileKind.Photos),
+            TileSpec(TileSize.Medium, TileKind.Folder(UserFolder.Documents)),
+            TileSpec(TileSize.Medium, TileKind.Folder(UserFolder.Downloads)),
         ),
     ),
     TileGroup(
-        null,
         listOf(
-            TileSpec("pictures", TileSize.Medium, TileKind.Folder(UserFolder.Pictures)),
-            TileSpec("music", TileSize.Medium, TileKind.Folder(UserFolder.Music)),
-            TileSpec("videos", TileSize.Medium, TileKind.Folder(UserFolder.Videos)),
+            TileSpec(TileSize.Medium, TileKind.Folder(UserFolder.Pictures)),
+            TileSpec(TileSize.Medium, TileKind.Folder(UserFolder.Music)),
+            TileSpec(TileSize.Medium, TileKind.Folder(UserFolder.Videos)),
         ),
     ),
 )

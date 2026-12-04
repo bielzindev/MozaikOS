@@ -1,5 +1,6 @@
 package com.wpreborn.launcher
 
+import com.wpreborn.core.theme.settings
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent

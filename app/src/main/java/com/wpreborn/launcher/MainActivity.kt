@@ -1,5 +1,6 @@
 package com.wpreborn.launcher
 
+import com.wpreborn.core.theme.settings
 import android.app.ActivityOptions
 import android.app.role.RoleManager
 import android.content.Intent

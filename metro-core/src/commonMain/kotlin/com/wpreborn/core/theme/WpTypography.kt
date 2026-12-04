@@ -1,21 +1,16 @@
 package com.wpreborn.core.theme
 
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.wpreborn.R
 
-/** Open Sans (SIL OFL), the typeface of ZUNEX. It has no SemiLight cut, so Light stands in for it. */
-val SegoeFamily = FontFamily(
-    Font(R.font.opensans_light, FontWeight.Light),
-    Font(R.font.opensans_light, FontWeight.ExtraLight),
-    Font(R.font.opensans_regular, FontWeight.Normal),
-    Font(R.font.opensans_semibold, FontWeight.SemiBold),
-    Font(R.font.opensans_bold, FontWeight.Bold),
-)
+/**
+ * The Metro typeface. Android ships Open Sans (SIL OFL) in its resources; the desktop uses the
+ * Segoe UI installed with Windows and falls back to the same Open Sans.
+ */
+expect val SegoeFamily: FontFamily
 
 /** Segoe WP SemiLight is mapped onto ExtraLight so that both light cuts stay addressable. */
 val SemiLight = FontWeight.ExtraLight

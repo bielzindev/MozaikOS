@@ -1,5 +1,6 @@
 package com.wpreborn.launcher.start
 
+import com.wpreborn.core.theme.settings
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState

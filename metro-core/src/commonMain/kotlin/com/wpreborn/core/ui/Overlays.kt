@@ -1,6 +1,6 @@
 package com.wpreborn.core.ui
 
-import androidx.activity.compose.BackHandler
+import com.wpreborn.core.PlatformBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -164,7 +164,7 @@ fun WpPanelOverlay(
         }
         motion.close(then)
     }
-    BackHandler { close(onDismiss) }
+    PlatformBackHandler { close(onDismiss) }
     val align = when (edge) {
         PanelEdge.Top -> Alignment.TopCenter
         PanelEdge.Center -> Alignment.Center
@@ -223,7 +223,7 @@ fun WpFullScreenOverlay(
             then()
         }
     }
-    BackHandler { close(onDismiss) }
+    PlatformBackHandler { close(onDismiss) }
     Column(
         Modifier
             .fillMaxSize()
@@ -248,7 +248,7 @@ fun WpMessageBox(
     onDismiss: () -> Unit,
 ) {
     val motion = rememberOverlayMotion()
-    BackHandler { motion.close(onDismiss) }
+    PlatformBackHandler { motion.close(onDismiss) }
     Box(
         Modifier
             .fillMaxSize()
@@ -293,7 +293,7 @@ fun WpContextMenu(items: List<ContextMenuItem>, anchorY: Float, onDismiss: () ->
         ClassicContextMenu(items, anchorY, onDismiss)
         return
     }
-    BackHandler(onBack = onDismiss)
+    PlatformBackHandler(onBack = onDismiss)
     val density = LocalDensity.current
     val open = remember { androidx.compose.animation.core.Animatable(0f) }
     val fade = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -367,7 +367,7 @@ fun WpContextMenu(items: List<ContextMenuItem>, anchorY: Float, onDismiss: () ->
 @Composable
 private fun ClassicContextMenu(items: List<ContextMenuItem>, anchorY: Float, onDismiss: () -> Unit) {
     val motion = rememberOverlayMotion()
-    BackHandler { motion.close(onDismiss) }
+    PlatformBackHandler { motion.close(onDismiss) }
     val density = LocalDensity.current
     BoxWithConstraints(
         Modifier
@@ -418,7 +418,7 @@ fun JumpList(
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    BackHandler(onBack = onDismiss)
+    PlatformBackHandler(onBack = onDismiss)
     Box(
         Modifier
             .fillMaxSize()

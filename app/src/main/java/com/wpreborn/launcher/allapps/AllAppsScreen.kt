@@ -1,5 +1,6 @@
 package com.wpreborn.launcher.allapps
 
+import com.wpreborn.core.theme.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

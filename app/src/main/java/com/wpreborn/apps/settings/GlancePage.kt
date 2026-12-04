@@ -1,5 +1,6 @@
 package com.wpreborn.apps.settings
 
+import com.wpreborn.core.theme.settings
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.animateContentSize

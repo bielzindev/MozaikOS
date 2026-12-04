@@ -1,5 +1,7 @@
 package com.wpreborn.apps.settings
 
+import com.wpreborn.core.theme.label
+import com.wpreborn.core.theme.settings
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent

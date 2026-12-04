@@ -1,5 +1,6 @@
 package com.wpreborn.launcher.start
 
+import com.wpreborn.core.theme.settings
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size

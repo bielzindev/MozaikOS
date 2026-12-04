@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "ZUNEX"
 include(":app")
+include(":metro-core")
+include(":rt-desktop")

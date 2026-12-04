@@ -1,5 +1,6 @@
 package com.wpreborn.launcher.lock
 
+import com.wpreborn.core.theme.settings
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context

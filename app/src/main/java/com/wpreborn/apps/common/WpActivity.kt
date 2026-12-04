@@ -1,5 +1,6 @@
 package com.wpreborn.apps.common
 
+import com.wpreborn.core.theme.settings
 import android.app.Activity
 import android.graphics.Color
 import android.os.Build

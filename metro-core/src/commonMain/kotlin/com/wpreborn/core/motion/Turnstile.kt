@@ -1,5 +1,7 @@
 package com.wpreborn.core.motion
 
+import kotlin.concurrent.Volatile
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -126,10 +128,10 @@ fun Modifier.turnstileItem(featherIndex: Int): Modifier = composed {
         // of the screen, at its vertical middle (WinJS collectTurnstileTransformOrigins).
         val geometry = remember { FloatArray(4) }
         androidx.compose.runtime.SideEffect { if (featherIndex > state.maxFeather) state.maxFeather = featherIndex }
-        val config = androidx.compose.ui.platform.LocalConfiguration.current
+        val screen = com.wpreborn.core.screenSizeDp()
         val dens = androidx.compose.ui.platform.LocalDensity.current.density
-        val screenW = config.screenWidthDp * dens
-        val screenH = config.screenHeightDp * dens
+        val screenW = screen.width.value * dens
+        val screenH = screen.height.value * dens
         this
             .onGloballyPositioned {
                 val p = it.positionInRoot()

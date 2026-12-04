@@ -1,34 +1,32 @@
 package com.wpreborn.core.theme
 
-import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import com.wpreborn.R
 
 /**
  * The 20 accent colors shipped with Windows Phone 8 / 8.1, with their original hex values.
  */
-enum class AccentColor(val color: Color, @StringRes val label: Int) {
-    Lime(Color(0xFFA4C400), R.string.accent_lime),
-    Green(Color(0xFF60A917), R.string.accent_green),
-    Emerald(Color(0xFF008A00), R.string.accent_emerald),
-    Teal(Color(0xFF00ABA9), R.string.accent_teal),
-    Cyan(Color(0xFF1BA1E2), R.string.accent_cyan),
-    Cobalt(Color(0xFF0050EF), R.string.accent_cobalt),
-    Indigo(Color(0xFF6A00FF), R.string.accent_indigo),
-    Violet(Color(0xFFAA00FF), R.string.accent_violet),
-    Pink(Color(0xFFF472D0), R.string.accent_pink),
-    Magenta(Color(0xFFD80073), R.string.accent_magenta),
-    Crimson(Color(0xFFA20025), R.string.accent_crimson),
-    Red(Color(0xFFE51400), R.string.accent_red),
-    Orange(Color(0xFFFA6800), R.string.accent_orange),
-    Amber(Color(0xFFF0A30A), R.string.accent_amber),
-    Yellow(Color(0xFFE3C800), R.string.accent_yellow),
-    Brown(Color(0xFF825A2C), R.string.accent_brown),
-    Olive(Color(0xFF6D8764), R.string.accent_olive),
-    Steel(Color(0xFF647687), R.string.accent_steel),
-    Mauve(Color(0xFF76608A), R.string.accent_mauve),
-    Taupe(Color(0xFF87794E), R.string.accent_taupe);
+enum class AccentColor(val color: Color) {
+    Lime(Color(0xFFA4C400)),
+    Green(Color(0xFF60A917)),
+    Emerald(Color(0xFF008A00)),
+    Teal(Color(0xFF00ABA9)),
+    Cyan(Color(0xFF1BA1E2)),
+    Cobalt(Color(0xFF0050EF)),
+    Indigo(Color(0xFF6A00FF)),
+    Violet(Color(0xFFAA00FF)),
+    Pink(Color(0xFFF472D0)),
+    Magenta(Color(0xFFD80073)),
+    Crimson(Color(0xFFA20025)),
+    Red(Color(0xFFE51400)),
+    Orange(Color(0xFFFA6800)),
+    Amber(Color(0xFFF0A30A)),
+    Yellow(Color(0xFFE3C800)),
+    Brown(Color(0xFF825A2C)),
+    Olive(Color(0xFF6D8764)),
+    Steel(Color(0xFF647687)),
+    Mauve(Color(0xFF76608A)),
+    Taupe(Color(0xFF87794E));
 
     companion object {
         fun fromName(name: String?): AccentColor = entries.firstOrNull { it.name == name } ?: Cobalt

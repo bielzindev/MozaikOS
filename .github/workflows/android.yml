@@ -3,6 +3,10 @@ name: Android build
 on:
   push:
     branches-ignore: ["ci-screenshots"]
+    # Mozaik RT (the desktop) has its own workflow.
+    paths-ignore:
+      - "rt-desktop/**"
+      - ".github/workflows/desktop.yml"
   pull_request:
   workflow_dispatch:
 

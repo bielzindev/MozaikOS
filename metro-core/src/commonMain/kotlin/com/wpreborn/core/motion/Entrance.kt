@@ -37,7 +37,7 @@ private fun Modifier.classicSlideIn(index: Int, key: Any?, distanceDp: Float): M
 }
 
 private fun Modifier.wpSlideIn(index: Int, key: Any?): Modifier = composed {
-    val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val screenWidthDp = com.wpreborn.core.screenSizeDp().width.value
     val animate = remember(key) { EntranceWave.joins(index) }
     val progress = remember(key) { Animatable(if (animate) 0f else 1f) }
     LaunchedEffect(key) {
@@ -67,7 +67,7 @@ internal object EntranceWave {
 
     fun joins(index: Int): Boolean {
         if (index >= 8) return false
-        val now = android.os.SystemClock.uptimeMillis()
+        val now = com.wpreborn.core.uptimeMillis()
         if (now - startedAt <= 600L) return true
         // A new page or list appearing: its top row starts the wave.
         return if (index == 0) {

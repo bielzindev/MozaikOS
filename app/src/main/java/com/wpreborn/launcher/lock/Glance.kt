@@ -1,5 +1,6 @@
 package com.wpreborn.launcher.lock
 
+import com.wpreborn.core.theme.settings
 import android.content.Context
 import android.content.Intent
 import android.hardware.Sensor

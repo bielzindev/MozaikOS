@@ -155,7 +155,10 @@ fun AppItem(app: InstalledApp, selected: Boolean, onClick: () -> Unit, onSeconda
     ) {
         Box(Modifier.size(RtMetrics.AppItemHeight).background(look?.color ?: Wp.accent), contentAlignment = Alignment.Center) {
             val icon = look?.icon
-            if (icon != null) {
+            val glyph = look?.glyph
+            if (glyph != null) {
+                com.wpreborn.core.ui.WpIcon(glyph, tint = Color.White, size = 22.dp)
+            } else if (icon != null) {
                 Image(icon, null, Modifier.size(24.dp))
             } else {
                 BasicText(app.name.take(1).uppercase(), style = RtType.Body.copy(color = Color.White))

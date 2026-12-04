@@ -31,6 +31,21 @@ class ShellState(initial: Screen = Screen.Start, layoutFile: java.io.File? = Sta
     var screen by mutableStateOf(initial)
     val hub = StartHubState()
     val layout = StartLayout(layoutFile)
+    val wm = com.mozaik.rt.desktop.WindowManager()
+    val desktop = com.mozaik.rt.desktop.DesktopState()
+
+    init {
+        AppCatalog.registerInternal(com.mozaik.rt.apps.Notepad.Name, com.mozaik.rt.apps.Notepad.AppId, com.wpreborn.core.icons.WpIcons.Edit)
+        // Mozaik RT's desktop apps open on the desktop, like desktop programs in Windows 8.1.
+        AppCatalog.internalLauncher = { id ->
+            when (id) {
+                com.mozaik.rt.apps.Notepad.AppId -> {
+                    screen = Screen.Desktop
+                    com.mozaik.rt.apps.Notepad.open(wm)
+                }
+            }
+        }
+    }
 
     /** A key typed on Start opens the Search pane with that letter, as in Windows 8.1. */
     fun typed(c: Char): Boolean {
@@ -71,7 +86,7 @@ fun RtShell(
                             onLaunch = { AppCatalog.launch(it) },
                             onSignOut = onSignOut,
                         )
-                        Screen.Desktop -> DesktopScreen(wallpaper) { state.screen = Screen.Start }
+                        Screen.Desktop -> DesktopScreen(wallpaper, state.wm, state.desktop) { state.screen = Screen.Start }
                     }
                 }
             }

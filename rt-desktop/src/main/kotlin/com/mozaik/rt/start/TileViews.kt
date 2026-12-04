@@ -84,7 +84,12 @@ fun TileView(
             val app = remember(kind) { AppCatalog.find(kind.appId, kind.name) ?: InstalledApp(kind.name, kind.appId, null) }
             val look by produceState<AppCatalog.Look?>(null, app) { value = AppCatalog.look(app) }
             TileFrame(kind.name, look?.color ?: Wp.accent, tile, selected, onClick, onSecondary) {
-                TileIcon(look?.icon, tile.size, initial = kind.name)
+                val glyph = look?.glyph
+                if (glyph != null) {
+                    WpIcon(glyph, Modifier.align(Alignment.Center).offset(y = if (tile.size == TileSize.Small) 0.dp else (-6).dp), tint = Color.White, size = if (tile.size == TileSize.Small) 28.dp else 40.dp)
+                } else {
+                    TileIcon(look?.icon, tile.size, initial = kind.name)
+                }
             }
         }
     }

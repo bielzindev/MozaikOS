@@ -28,14 +28,27 @@ object AppCatalog {
 
     private val collator = Collator.getInstance(Locale.forLanguageTag("pt-BR")).apply { strength = Collator.PRIMARY }
 
+    /**
+     * Mozaik RT's own apps (appId "mozaik:..."): listed with the Windows programs, opened by
+     * [internalLauncher] inside the environment.
+     */
+    private val internal = mutableListOf<Pair<InstalledApp, androidx.compose.ui.graphics.vector.ImageVector>>()
+    var internalLauncher: (String) -> Unit = {}
+
+    fun registerInternal(name: String, appId: String, glyph: androidx.compose.ui.graphics.vector.ImageVector) {
+        if (internal.none { it.first.appId == appId }) internal += InstalledApp(name, appId, null) to glyph
+    }
+
     suspend fun load() {
         val list = withContext(Dispatchers.IO) { runCatching { read() }.getOrDefault(emptyList()) }
-        _apps.value = list.sortedWith(compareBy(collator) { it.name })
+        publish(list)
     }
 
     /** For offscreen snapshots and tests. */
-    fun setForPreview(list: List<InstalledApp>) {
-        _apps.value = list.sortedWith(compareBy(collator) { it.name })
+    fun setForPreview(list: List<InstalledApp>) = publish(list)
+
+    private fun publish(list: List<InstalledApp>) {
+        _apps.value = (internal.map { it.first } + list).sortedWith(compareBy(collator) { it.name })
     }
 
     fun find(appId: String?, name: String): InstalledApp? =
@@ -73,6 +86,10 @@ object AppCatalog {
     /** Opens the program: through its AppUserModelID, else its shortcut. */
     fun launch(app: InstalledApp): Boolean = runCatching {
         when {
+            app.appId?.startsWith(INTERNAL) == true -> {
+                internalLauncher(app.appId)
+                true
+            }
             app.appId != null -> {
                 ProcessBuilder("explorer.exe", "shell:AppsFolder\\${app.appId}").start()
                 true
@@ -83,11 +100,17 @@ object AppCatalog {
     }.getOrDefault(false)
 
     /** Icon and tile colour of a program, computed once. */
-    class Look(val icon: ImageBitmap?, val color: Color?)
+    class Look(val icon: ImageBitmap?, val color: Color?, val glyph: androidx.compose.ui.graphics.vector.ImageVector? = null)
+
+    private const val INTERNAL = "mozaik:"
+
+    /** Tile colour of Mozaik RT's own desktop apps. */
+    private val InternalColor = Color(0xFF2B579A)
 
     private val looks = ConcurrentHashMap<String, Look>()
 
-    suspend fun look(app: InstalledApp): Look = looks[app.name] ?: withContext(Dispatchers.IO) {
+    suspend fun look(app: InstalledApp): Look = internal.firstOrNull { it.first.appId == app.appId }?.let { Look(null, InternalColor, it.second) }
+        ?: looks[app.name] ?: withContext(Dispatchers.IO) {
         val image = app.shortcut?.let { WindowsShell.icon(it, 48) }
         Look(image?.toComposeImageBitmap(), image?.let { WindowsShell.dominantColor(it) }).also { looks[app.name] = it }
     }

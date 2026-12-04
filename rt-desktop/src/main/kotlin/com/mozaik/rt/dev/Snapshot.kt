@@ -18,6 +18,16 @@ import org.jetbrains.skia.EncodedImageFormat
  */
 fun main(args: Array<String>) {
     val out = File(args.firstOrNull() ?: "snapshots").apply { mkdirs() }
+    // A sample profile, so the desktop has icons to show.
+    val home = kotlin.io.path.createTempDirectory("rt-home").toFile()
+    File(home, "Desktop").apply {
+        mkdirs()
+        File(this, "Projetos").mkdir()
+        File(this, "Lista de compras.txt").writeText("arroz\nfeijão\ncafé")
+        File(this, "Relatório anual 2014.docx").writeText("")
+        File(this, "Notas.txt").writeText("")
+    }
+    System.setProperty("user.home", home.absolutePath)
     AppCatalog.setForPreview(
         listOf(
             "Bloco de Notas", "Calculadora", "Configurações", "Explorador de Arquivos", "Ferramenta de Captura",
@@ -32,6 +42,11 @@ fun main(args: Array<String>) {
         "apps" to { it.hub.appsView = true },
         "search" to { it.hub.openSearch("o") },
         "desktop" to { it.screen = Screen.Desktop },
+        "windows" to { st ->
+            st.screen = Screen.Desktop
+            com.mozaik.rt.apps.Notepad.open(st.wm, File(home, "Desktop/Lista de compras.txt"))
+            com.mozaik.rt.apps.Notepad.open(st.wm)
+        },
     )
     for ((w, h) in listOf(1366 to 768, 1920 to 1080)) for ((name, setup) in shots) {
         val scene = ImageComposeScene(w, h, Density(1f)) {

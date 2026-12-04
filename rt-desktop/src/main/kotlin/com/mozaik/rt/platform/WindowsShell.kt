@@ -2,6 +2,7 @@ package com.mozaik.rt.platform
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import java.awt.Desktop
 import java.awt.image.BufferedImage
@@ -71,6 +72,24 @@ object WindowsShell {
 
     private fun decode(file: File): ImageBitmap? = runCatching {
         org.jetbrains.skia.Image.makeFromEncoded(file.readBytes()).toComposeImageBitmap()
+    }.getOrNull()
+
+    /** The average colour of a picture (Windows 8 "automatic" window colour). */
+    fun averageColor(image: ImageBitmap): Color? = runCatching {
+        val awt = image.toAwtImage()
+        var r = 0L
+        var g = 0L
+        var b = 0L
+        var n = 0L
+        val step = maxOf(1, minOf(awt.width, awt.height) / 48)
+        for (y in 0 until awt.height step step) for (x in 0 until awt.width step step) {
+            val p = awt.getRGB(x, y)
+            r += p shr 16 and 0xFF
+            g += p shr 8 and 0xFF
+            b += p and 0xFF
+            n++
+        }
+        Color((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
     }.getOrNull()
 
     /** The icon Windows shows for a file, folder or program, at [size] pixels. */
